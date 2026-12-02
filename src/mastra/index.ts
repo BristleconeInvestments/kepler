@@ -17,9 +17,12 @@ import { join } from 'node:path';
 
 import { Mastra } from '@mastra/core/mastra';
 import { MastraAuthWorkos } from '@mastra/auth-workos';
+import { E2BFactorySandbox } from '@mastra/e2b';
 import { createFactorySecretEncryption, LocalFactorySandbox, MastraFactory } from '@mastra/factory';
 import { GithubIntegration } from '@mastra/factory/integrations/github/integration';
+import { LinearIntegration } from '@mastra/factory/integrations/linear/integration';
 import { PgFactoryStorage, PgVector } from '@mastra/pg';
+import { AzureReposIntegration } from './integrations/azure-repos/integration.js';
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -54,8 +57,45 @@ function localSandbox(): LocalFactorySandbox {
   });
 }
 
-const databaseUrl = requiredEnv('DATABASE_URL');
+// Where agent commands run. E2B gives each session its own cloud VM, so an agent never sees
+// this machine's files or credentials. The local sandbox runs commands as the server's user,
+// with full access to its files, so it is refused unless explicitly allowed (for a machine
+// dedicated to this Factory). No host environment reaches an E2B sandbox: Factory injects
+// GH_TOKEN itself, and per-factory variables are set in Settings, not here.
+function chooseSandbox(): E2BFactorySandbox | LocalFactorySandbox {
+  const e2bKey = process.env.E2B_API_KEY?.trim();
+  if (e2bKey) {
+    return new E2BFactorySandbox({
+      apiKey: e2bKey,
+      defaults: { cpuCount: 2, memoryMb: 4096, idleTimeoutMinutes: 30 },
+    });
+  }
+  if (process.env.FACTORY_ALLOW_LOCAL_SANDBOX?.trim() === '1') {
+    console.warn('[kepler] Local sandbox: agent commands run as this user, with access to this machine\'s files.');
+    return localSandbox();
+  }
+  throw new Error('No sandbox configured. Set E2B_API_KEY, or FACTORY_ALLOW_LOCAL_SANDBOX=1 on a machine dedicated to this Factory. See .env.example.');
+}
 
+const databaseUrl = requiredEnv('DATABASE_URL');
+const linearClientId = process.env.LINEAR_CLIENT_ID?.trim();
+const linearClientSecret = process.env.LINEAR_CLIENT_SECRET?.trim();
+if (Boolean(linearClientId) !== Boolean(linearClientSecret)) {
+  throw new Error('Set both LINEAR_CLIENT_ID and LINEAR_CLIENT_SECRET to enable Linear. See .env.example.');
+}
+
+const azureKeys = ['AZURE_DEVOPS_ORGANIZATION_URL', 'AZURE_DEVOPS_PROJECT', 'AZURE_DEVOPS_PAT', 'AZURE_DEVOPS_FACTORY_ORG_ID'] as const;
+const azureEnabled = azureKeys.some(name => process.env[name]?.trim());
+const azureRepos = azureEnabled ? new AzureReposIntegration({
+  organizationUrl: requiredEnv('AZURE_DEVOPS_ORGANIZATION_URL'),
+  project: requiredEnv('AZURE_DEVOPS_PROJECT'),
+  personalAccessToken: requiredEnv('AZURE_DEVOPS_PAT'),
+  factoryOrgId: requiredEnv('AZURE_DEVOPS_FACTORY_ORG_ID'),
+  webhookSecret: process.env.AZURE_DEVOPS_WEBHOOK_SECRET?.trim(),
+}) : undefined;
+const githubEnabled = ['GITHUB_APP_ID', 'GITHUB_APP_PRIVATE_KEY', 'GITHUB_APP_CLIENT_ID', 'GITHUB_APP_CLIENT_SECRET', 'GITHUB_APP_SLUG', 'GITHUB_APP_WEBHOOK_SECRET'].some(name => process.env[name]?.trim());
+const stateSecret = process.env.FACTORY_STATE_SECRET?.trim() || process.env.GITHUB_APP_WEBHOOK_SECRET?.trim();
+if (!stateSecret) throw new Error('FACTORY_STATE_SECRET is required (legacy GITHUB_APP_WEBHOOK_SECRET is also accepted).');
 export const factory = new MastraFactory({
   configVersion: 'factory-self-hosted-v1',
   // Reads WORKOS_API_KEY, WORKOS_CLIENT_ID, and WORKOS_REDIRECT_URI. The redirect defaults to <publicUrl>/auth/callback.
@@ -71,21 +111,24 @@ export const factory = new MastraFactory({
   storage: new PgFactoryStorage({ id: 'factory-storage', connectionString: databaseUrl }),
   vector: new PgVector({ id: 'factory-vectors', connectionString: databaseUrl }),
   integrations: [
-    new GithubIntegration({
+    ...(azureRepos ? [azureRepos] : []),
+    ...(linearClientId && linearClientSecret
+      ? [new LinearIntegration({ clientId: linearClientId, clientSecret: linearClientSecret })]
+      : []),
+    ...(githubEnabled ? [new GithubIntegration({
       appId: requiredEnv('GITHUB_APP_ID'),
       privateKey: requiredEnv('GITHUB_APP_PRIVATE_KEY'),
       clientId: requiredEnv('GITHUB_APP_CLIENT_ID'),
       clientSecret: requiredEnv('GITHUB_APP_CLIENT_SECRET'),
       slug: requiredEnv('GITHUB_APP_SLUG'),
       webhookSecret: requiredEnv('GITHUB_APP_WEBHOOK_SECRET'),
-    }),
+    })] : []),
   ],
-  // Runs agent commands on this machine as the server user, under
-  // ~/.mastracode/web/sandboxes.
-  sandbox: localSandbox(),
+  // E2B when E2B_API_KEY is set; the local sandbox only when explicitly allowed. See chooseSandbox().
+  sandbox: chooseSandbox(),
   publicUrl: process.env.MASTRACODE_PUBLIC_URL,
   // Signs OAuth `state` for integration connect flows; stable across restarts.
-  stateSecret: requiredEnv('GITHUB_APP_WEBHOOK_SECRET'),
+  stateSecret,
 });
 
 const preparedArgs = await factory.prepare();

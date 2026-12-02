@@ -4,16 +4,24 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@mastra/auth-workos@1.7.0':
+    hash: e8458c9d2434fc53fc17afebc5c991d410e324bde28579f423f7f71e748c7118
+    path: patches/@mastra__auth-workos@1.7.0.patch
+
 importers:
 
   .:
     dependencies:
       '@mastra/auth-workos':
         specifier: latest
-        version: 1.7.0(hono@4.13.23)(typescript@6.0.3)
+        version: 1.7.0(patch_hash=e8458c9d2434fc53fc17afebc5c991d410e324bde28579f423f7f71e748c7118)(hono@4.13.23)(typescript@6.0.3)
       '@mastra/core':
         specifier: latest
         version: 1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7)
+      '@mastra/e2b':
+        specifier: 0.18.1
+        version: 0.18.1(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7))
       '@mastra/factory':
         specifier: latest
         version: 0.31.0(@aws-sdk/credential-provider-node@3.972.99)(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(playwright-core@1.65.1)(typescript@6.0.3)(valibot@1.5.0(typescript@6.0.3))(ws@8.23.1(bufferutil@4.2.0))(zod-to-json-schema@3.25.2(zod@4.6.7))
@@ -1057,6 +1065,12 @@ packages:
 
   '@mastra/duckdb@1.19.2':
     resolution: {integrity: sha512-NwlmC0Si9aSnKr9xnKn2575TVxCShZhGQ2Hw2YVhfsaqkpF3O8j902ZF0xbuc2nsIxYVX81Ptr1kRzjLNExexQ==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      '@mastra/core': '>=1.80.0-0 <2.0.0-0'
+
+  '@mastra/e2b@0.18.1':
+    resolution: {integrity: sha512-Jr8Dati/wMPbv/iu1ORUtiXVCSGVollHbugOOldp5VuPPwqk268hs8QJaQy7QpjElQiuD8+RtMfsu4jmU02S1g==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@mastra/core': '>=1.80.0-0 <2.0.0-0'
@@ -5070,7 +5084,7 @@ snapshots:
 
   '@mastra/auth-studio@1.4.2': {}
 
-  '@mastra/auth-workos@1.7.0(hono@4.13.23)(typescript@6.0.3)':
+  '@mastra/auth-workos@1.7.0(patch_hash=e8458c9d2434fc53fc17afebc5c991d410e324bde28579f423f7f71e748c7118)(hono@4.13.23)(typescript@6.0.3)':
     dependencies:
       '@mastra/auth': 1.2.1
       '@workos-inc/node': 12.2.0
@@ -5330,10 +5344,16 @@ snapshots:
       '@duckdb/node-api': 1.5.2-r.2
       '@mastra/core': 1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7)
 
+  '@mastra/e2b@0.18.1(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7))':
+    dependencies:
+      '@mastra/core': 1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7)
+      e2b: 2.66.0
+      esbuild: 0.28.2
+
   '@mastra/factory@0.31.0(@aws-sdk/credential-provider-node@3.972.99)(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(playwright-core@1.65.1)(typescript@6.0.3)(valibot@1.5.0(typescript@6.0.3))(ws@8.23.1(bufferutil@4.2.0))(zod-to-json-schema@3.25.2(zod@4.6.7))':
     dependencies:
       '@mastra/auth-studio': 1.4.2
-      '@mastra/auth-workos': 1.7.0(hono@4.13.23)(typescript@6.0.3)
+      '@mastra/auth-workos': 1.7.0(patch_hash=e8458c9d2434fc53fc17afebc5c991d410e324bde28579f423f7f71e748c7118)(hono@4.13.23)(typescript@6.0.3)
       '@mastra/code-sdk': 1.21.0(@aws-sdk/credential-provider-node@3.972.99)(@bufbuild/protobuf@2.17.0)(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7))(@opentelemetry/api@1.10.0)(@smithy/signature-v4@5.7.5)(bufferutil@4.2.0)(express@5.3.0)(playwright-core@1.65.1)(valibot@1.5.0(typescript@6.0.3))(ws@8.23.1(bufferutil@4.2.0))(zod-to-json-schema@3.25.2(zod@4.6.7))
       '@mastra/connect': 1.5.0(@mastra/core@1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7))(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(zod@4.6.7)
       '@mastra/core': 1.86.0(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.10.0)(ai@7.0.184(zod@4.6.7))(bufferutil@4.2.0)(express@5.3.0)(valibot@1.5.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7)

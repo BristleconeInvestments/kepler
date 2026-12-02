@@ -15,3 +15,6 @@ allowBuilds:
   onnxruntime-node: true
   protobufjs: true
   utf-8-validate: true
+
+patchedDependencies:
+  '@mastra/auth-workos@1.7.0': patches/@mastra__auth-workos@1.7.0.patch

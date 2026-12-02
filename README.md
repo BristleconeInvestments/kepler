@@ -101,3 +101,13 @@ See [Troubleshooting](https://factory.mastra.ai/troubleshooting) or [Environment
 ## License
 
 Apache-2.0
+
+### WorkOS session compatibility patch
+
+`patches/@mastra__auth-workos@1.7.0.patch` converts callback session data to plain JSON before sealing cookies. WorkOS SDK 12 returns user timestamps as `Date` objects, which the strict `iron-webcrypto` serializer rejects with `Data is not JSON serializable`, causing repeated redirects to sign-in. pnpm applies this patch during installation. Remove it when upgrading to an adapter release that supports these timestamp values.
+
+Run `pnpm run test:auth` to verify callback cookie creation and decryption with SDK-style timestamps, both with and without an organization and impersonator.
+
+### Azure DevOps Repos
+
+Kepler includes a custom Azure Repos integration for Azure DevOps Services. It supports a repository-backed Factory with Linear intake without requiring GitHub. See [Azure Repos setup and supported operations](docs/AZURE_REPOS.md). After configuring the environment, sign in as an organization administrator and open `/auth/azure-repos/setup` to create a Factory or link a repository to an existing one.

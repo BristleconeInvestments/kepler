@@ -1,0 +1,26 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 73ff4b353390f69fa4bd8a9fd3f650ccd488fa2e..642034e5df20ceb7780f187028e0d751fa79845e 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -755,7 +755,7 @@ var MastraAuthWorkos = class extends MastraAuthProvider {
+ 		const cookieName = this.config.cookieName ?? "wos_session";
+ 		let cookies;
+ 		if (cookiePassword) cookies = [[
+-			`${cookieName}=${await _workos_authkit_session.sessionEncryption.sealData(sessionData, { password: cookiePassword })}`,
++			`${cookieName}=${await _workos_authkit_session.sessionEncryption.sealData(JSON.parse(JSON.stringify(sessionData)), { password: cookiePassword })}`,
+ 			"Path=/",
+ 			"HttpOnly",
+ 			`SameSite=${this.config.cookieSameSite ?? "Lax"}`,
+diff --git a/dist/index.js b/dist/index.js
+index 12db58864e9c02843f37486c0b5e90a7c7b482ad..8aabd3f2b144b15717edfa17284e602c0d73a494 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -754,7 +754,7 @@ var MastraAuthWorkos = class extends MastraAuthProvider {
+ 		const cookieName = this.config.cookieName ?? "wos_session";
+ 		let cookies;
+ 		if (cookiePassword) cookies = [[
+-			`${cookieName}=${await sessionEncryption.sealData(sessionData, { password: cookiePassword })}`,
++			`${cookieName}=${await sessionEncryption.sealData(JSON.parse(JSON.stringify(sessionData)), { password: cookiePassword })}`,
+ 			"Path=/",
+ 			"HttpOnly",
+ 			`SameSite=${this.config.cookieSameSite ?? "Lax"}`,

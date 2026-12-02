@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "mastra factory dev",
     "check": "tsc --noEmit",
+    "test:azure": "tsc -p tsconfig.azure-tests.json && node --test tests/azure-repos.test.mjs",
+    "test:auth": "node --test tests/workos-session.test.mjs",
     "build": "mastra build",
     "start": "mastra start",
     "db:up": "docker compose up -d --wait",
@@ -22,6 +24,7 @@
   "dependencies": {
     "@mastra/auth-workos": "latest",
     "@mastra/core": "latest",
+    "@mastra/e2b": "0.18.1",
     "@mastra/factory": "latest",
     "@mastra/pg": "latest",
     "zod": "^4.4.3"
