@@ -14,3 +14,7 @@ src/mastra/public/
 *.duckdb.wal
 *.pem
 .pnpm-store/
+.DS_Store
+*.tsbuildinfo
+npm-debug.log*
+.pnpm-debug.log*
