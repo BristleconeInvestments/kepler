@@ -1,0 +1,10 @@
+node_modules
+.pnpm-store
+.mastra
+.git
+.env
+.env.*
+!.env.example
+*.pem
+output.txt
+deploy

@@ -1,0 +1,63 @@
+# Keeps Kepler away from the rest of the lab. Enforced by Calico, MicroK8s's default CNI.
+#
+# Kepler may reach: cluster DNS, its own Postgres, and the public internet on 443 (E2B, GitHub,
+# WorkOS, Linear, model providers). Private ranges, including the lab LAN 192.168.68.0/22 and
+# the cluster's own pod and service ranges, are excluded from the internet rule.
+# Only the Tailscale operator's proxies may connect to Kepler; only Kepler may connect to Postgres.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kepler
+  namespace: kepler
+spec:
+  podSelector:
+    matchLabels: { app: kepler }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: tailscale }
+      ports:
+        - port: 4111
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    - to:
+        - podSelector:
+            matchLabels: { app: postgres }
+      ports:
+        - port: 5432
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+      ports:
+        - port: 443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+  namespace: kepler
+spec:
+  podSelector:
+    matchLabels: { app: postgres }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: kepler }
+      ports:
+        - port: 5432
+  egress: []
