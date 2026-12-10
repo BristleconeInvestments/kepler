@@ -1,0 +1,69 @@
+# The Kepler Factory server. One replica: agent sessions run in E2B, not in this pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kepler
+  namespace: kepler
+  labels: { app: kepler }
+spec:
+  selector: { app: kepler }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 4111
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kepler
+  namespace: kepler
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: kepler }
+  template:
+    metadata:
+      labels: { app: kepler }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: kepler
+          # Built on the lab and imported with `microk8s images import` (see README).
+          image: kepler:latest
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 4111
+          # Every value from Kepler's .env, including DATABASE_URL and MASTRACODE_PUBLIC_URL.
+          envFrom:
+            - secretRef:
+                name: kepler-env
+          env:
+            - name: MASTRA_HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "4111"
+            # Multi-line PEM, so it has its own secret created from the key file (see README).
+            - name: GITHUB_APP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef: { name: kepler-github-app-key, key: GITHUB_APP_PRIVATE_KEY }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 120
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 2Gi }
