@@ -85,15 +85,16 @@ rehearsal), #196/#197 (E2B and Managed Agents spikes for the Cygnus loop's own s
    - an OAuth client (Devices Core + Auth Keys write, tag `tag:k8s-operator`)
 3. **Install the Tailscale operator** with that OAuth client (`README.md` § 2.2), pasting the
    secret into the `helm` command yourself. The namespace must be `tailscale`.
-4. **Pick the Postgres node** (hostpath volumes are node-local) and say which.
+4. ~~Pick the Postgres node~~: not needed. The lab runs Longhorn, so Postgres uses a
+   replicated `longhorn` volume and is not pinned to a node.
 
 ### B. Claude, once A1 exists (only with `$env:KUBECONFIG = "$HOME\.kube\microk8s-lab"`)
 
 Check `kubectl config current-context` names the lab before every session of commands. Then:
 
-1. `microk8s enable dns hostpath-storage helm3` (on a node).
-2. Build `kepler:latest` from `feat/k8s-deploy`, `docker save`, `microk8s images import`.
-3. Replace `CHANGE-ME-postgres-node` in `deploy/k8s/postgres.yaml` and push to PR #1.
+1. `microk8s enable dns helm3` (on a node). Storage is the cluster's existing Longhorn.
+2. Build `kepler:latest` from `main`, `docker save`, `microk8s images import`.
+3. ~~Set the Postgres node~~: done differently, `postgres.yaml` now uses Longhorn.
 4. `kubectl apply -f deploy/k8s/namespace.yaml`; create `kepler-postgres` with a generated
    password (never printed to chat).
 

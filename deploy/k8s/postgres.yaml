@@ -1,8 +1,7 @@
 # PostgreSQL with pgvector, the same image as docker-compose.yml.
 #
-# microk8s-hostpath volumes live on ONE node's disk. On a multi-node cluster the pod must
-# always run on that node, or it starts with an empty database. Set the nodeSelector below to
-# the node you choose (see README) before the first apply.
+# The volume is on Longhorn, the lab cluster's default StorageClass. Longhorn replicates it
+# across nodes, so the pod is not pinned to one node and can move if its node goes down.
 apiVersion: v1
 kind: Service
 metadata:
@@ -30,8 +29,6 @@ spec:
     metadata:
       labels: { app: postgres }
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: CHANGE-ME-postgres-node
       securityContext:
         fsGroup: 999
       containers:
@@ -63,7 +60,7 @@ spec:
         name: data
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: microk8s-hostpath
+        storageClassName: longhorn
         resources:
           requests:
             storage: 10Gi
