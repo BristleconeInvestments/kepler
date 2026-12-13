@@ -27,10 +27,11 @@ kubectl config current-context                   # must name the lab cluster bef
 On a lab node:
 
 ```sh
-microk8s enable dns hostpath-storage helm3
+microk8s enable dns helm3
 ```
 
-Calico, MicroK8s's default network plugin, enforces `networkpolicy.yaml`.
+Calico, MicroK8s's default network plugin, enforces `networkpolicy.yaml`. Storage comes from
+Longhorn (StorageClass `longhorn`), which the lab cluster already runs.
 
 ## 2. Tailscale operator (once)
 
@@ -78,16 +79,11 @@ The Deployment uses `imagePullPolicy: Never`, so a node without the image fails 
 pod instead of pulling something else. For a rebuild, import again and
 `kubectl -n kepler rollout restart deployment/kepler`.
 
-## 4. Pick the Postgres node
+## 4. Postgres storage
 
-`microk8s-hostpath` volumes live on one node's disk. Choose a node and put its name in
-`postgres.yaml` (`CHANGE-ME-postgres-node`):
-
-```sh
-kubectl get nodes -o name
-```
-
-Back up that node's volume, or take `pg_dump` backups, since losing it loses the Factory's state.
+Postgres keeps its data on a 10 GiB Longhorn volume, replicated across nodes, so the pod is not
+pinned to a node. Replication is not a backup: take `pg_dump` backups or Longhorn snapshots,
+since losing the volume loses the Factory's state.
 
 ## 5. Secrets
 
